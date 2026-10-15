@@ -1124,7 +1124,7 @@ class SPIT_Dataset:
         `SPIT_Run.affine_transform()`.
         """
         directory_path = self.folder
-        pathsRaw = glob(directory_path + '/**/**.raw', recursive=True) #Check for each .row file in the folder and subfolders. 
+        pathsRaw = glob(directory_path + '/**/**.raw', recursive=True) #Check for each .raw file in the folder and subfolders. 
         directory_names = list(set(os.path.dirname(file) for file in pathsRaw)) #makes a lost with the direction to each folder containing .raw files. 
         for path in directory_names:
             if os.path.isdir(path):
@@ -1140,14 +1140,13 @@ class SPIT_Dataset:
         `SPIT_Run.localize()`.
 
         """
-        directory_path = self.folder
-        pathsRaw = glob(directory_path + '/**/**.raw', recursive=True) #Check for each .row file in the folder and subfolders. 
-        directory_names = list(set(os.path.dirname(file) for file in pathsRaw)) #makes a lost with the direction to each folder containing .raw files. 
-        for path in directory_names:
-            if os.path.isdir(path):
-                # if "cont" in path:
-                    to_process = SPIT_Run(path, self.settings, directory_path)
-                    to_process.localize()
+        
+        for path in self._get_run_directories():
+            # result_path = os.path.join(self.folder, 'output', os.path.relpath(path, self.folder), "561nm_locs.csv")
+            # if not os.path.exists(result_path):
+                print(f"analyzing {path}")
+                to_process = SPIT_Run(path, self.settings, self.folder)
+                to_process.localize()
         print('########Finished########')
     def roi(self):
         """
@@ -1160,17 +1159,13 @@ class SPIT_Dataset:
        -----
        - The method can be adapted to skip already processed ROIs (see commented code).
        """
-        directory_path = self.folder
-        pathsRaw = glob(directory_path + '/**/**.raw', recursive=True) #Check for each .row file in the folder and subfolders. 
-        directory_names = list(set(os.path.dirname(file) for file in pathsRaw)) #makes a lost with the direction to each folder containing .raw files. 
-        for path in directory_names:
-            if os.path.isdir(path):
-                to_process = SPIT_Run(path, self.settings, directory_path)
-                # if "cont" in path:
-                # if any('roi_locs.csv' in fname for fname in os.listdir(to_process.image_folder)):
-                #     print(f'skipped {path}')
-                #     continue  # Skip roi() if such a file exists
-                to_process.roi()
+        for path in self._get_run_directories():
+            to_process = SPIT_Run(path, self.settings, self.folder)
+            # if "cont" in path:
+            # if any('roi_locs.csv' in fname for fname in os.listdir(to_process.image_folder)):
+            #     print(f'skipped {path}')
+            #     continue  # Skip roi() if such a file exists
+            to_process.roi()
 
         print('########Finished########')
     def link(self):
@@ -1180,13 +1175,9 @@ class SPIT_Dataset:
        Runs `SPIT_Run.link()` for each subfolder, forming trajectories
        based on proximity and temporal continuity.
        """
-        directory_path = self.folder
-        pathsRaw = glob(directory_path + '/**/**.raw', recursive=True) #Check for each .row file in the folder and subfolders. 
-        directory_names = list(set(os.path.dirname(file) for file in pathsRaw)) #makes a lost with the direction to each folder containing .raw files. 
-        for path in directory_names:
-            if os.path.isdir(path):
-                to_process = SPIT_Run(path, self.settings, directory_path)
-                to_process.link()
+        for path in self._get_run_directories():
+            to_process = SPIT_Run(path, self.settings, self.folder)
+            to_process.link()
         print('########Finished########')
     def coloc_tracks(self):
         """
@@ -1196,13 +1187,9 @@ class SPIT_Dataset:
         to find overlapping particle trajectories between fluorescence channels.
 
         """
-        directory_path = self.folder
-        pathsRaw = glob(directory_path + '/**/**.raw', recursive=True) #Check for each .row file in the folder and subfolders. 
-        directory_names = list(set(os.path.dirname(file) for file in pathsRaw)) #makes a lost with the direction to each folder containing .raw files. 
-        for path in directory_names:
-            if os.path.isdir(path):
-                to_process = SPIT_Run(path, self.settings, directory_path)
-                to_process.coloc_tracks()
+        for path in self._get_run_directories():
+            to_process = SPIT_Run(path, self.settings, self.folder)
+            to_process.coloc_tracks()
         print('########Finished########')
     def coloc_spots(self):
         """
@@ -1211,14 +1198,9 @@ class SPIT_Dataset:
         Detects colocalized fluorescent events between channels for each
         experiment using `SPIT_Run.coloc_spots()`.
         """
-        directory_path = self.folder
-        pathsRaw = glob(directory_path + '/**/**.raw', recursive=True) #Check for each .row file in the folder and subfolders. 
-        directory_names = list(set(os.path.dirname(file) for file in pathsRaw)) #makes a lost with the direction to each folder containing .raw files. 
-        for path in directory_names:
-            if os.path.isdir(path):
-                print(path)
-                to_process = SPIT_Run(path, self.settings, directory_path)
-                to_process.coloc_spots()
+        for path in self._get_run_directories():
+            to_process = SPIT_Run(path, self.settings, self.folder)
+            to_process.coloc_spots()
         print('########Finished########')
     def SPIT_noROI(self, mode = 'tracks'):
         """
@@ -1256,14 +1238,10 @@ class SPIT_Dataset:
            Choose between trajectory- or spot-based colocalization.
 
        """
-        directory_path = self.folder
-        pathsRaw = glob(directory_path + '/**/**.raw', recursive=True) #Check for each .row file in the folder and subfolders. 
-        directory_names = list(set(os.path.dirname(file) for file in pathsRaw)) #makes a lost with the direction to each folder containing .raw files. 
-        for path in directory_names:
-            if os.path.isdir(path):
-                print(f"Analyszing {path}")
-                to_process = SPIT_Run(path, self.settings, directory_path)
-                to_process.full_analysis_ROI(mode = mode)
+        for path in self._get_run_directories():
+            print(f"Analyszing {path}")
+            to_process = SPIT_Run(path, self.settings, self.folder)
+            to_process.full_analysis_ROI(mode = mode)
         print('########Finished########')
     def table(self):
         """
@@ -1274,6 +1252,17 @@ class SPIT_Dataset:
         """
         table.createTable(self.folder)
         print('########Finished########')
+    def _get_run_directories(self):
+
+        pathsRaw = glob(os.path.join(self.folder, '**', '*.raw'), recursive=True)
+
+        pathsTif = glob(os.path.join(self.output_folder, '**', '*.tif'), recursive=True)
+
+        raw_dirs = {os.path.dirname(path) for path in pathsRaw}
+
+        tif_dirs = {os.path.join(self.folder, os.path.relpath(os.path.dirname(path), self.output_folder)) for path in pathsTif}
+
+        return sorted(raw_dirs | tif_dirs)
 
 class localize_tiff_run:
     """
