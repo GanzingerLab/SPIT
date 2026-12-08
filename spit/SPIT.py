@@ -1150,13 +1150,13 @@ class SPIT_Dataset:
         """
         
         for path in self._get_run_directories():
-            result_path = os.path.join(self.folder, 'output', os.path.relpath(path, self.folder), "561nm_locs.csv")
-            if not os.path.exists(result_path):
-                print(f"analyzing {path}")
+            # result_path = os.path.join(self.folder, 'output', os.path.relpath(path, self.folder), "_locs.csv")
+            # if not os.path.exists(result_path):
+            #     print(f"analyzing {path}")
                 to_process = SPIT_Run(path, self.settings, self.folder)
                 to_process.localize()
-            else: 
-                print("skipping, run already analyzed")
+            # else: 
+            #     print("skipping, run already analyzed")
         print('########Finished########')
     def roi(self):
         """
